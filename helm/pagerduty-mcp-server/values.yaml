@@ -1,6 +1,21 @@
 # Default values for pagerduty-mcp-server
 
-replicaCount: 1
+# -- Pods of the server. With `mcp.transport: sse`, which keeps sessions in
+# memory, at most one runs. Ignored with `autoscaling.enabled`: the chart ships
+# no HorizontalPodAutoscaler, so bring one with at least two replicas.
+replicaCount: 2
+
+# -- PodDisruptionBudget, so that a node drain does not evict all pods at once.
+podDisruptionBudget:
+  # -- Renders the PodDisruptionBudget.
+  enabled: true
+  # -- (int or string) Pods a voluntary disruption may take down at a time. At 1
+  # or more, a single pod never blocks a node drain.
+  maxUnavailable: 1  # @schema type: [integer, string]
+
+# -- Spread of the pods. Empty: a soft constraint over `kubernetes.io/hostname`.
+# A list replaces it.
+topologySpreadConstraints: []
 
 image:
   repository: gsoci.azurecr.io/giantswarm/pagerduty-mcp-server

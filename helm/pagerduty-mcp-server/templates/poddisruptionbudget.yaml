@@ -1,0 +1,17 @@
+{{- if (.Values.podDisruptionBudget).enabled }}
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "pagerduty-mcp-server.fullname" . }}
+  labels:
+    {{- include "pagerduty-mcp-server.labels" . | nindent 4 }}
+spec:
+  # maxUnavailable, not minAvailable: the chart cannot know the pod count with
+  # autoscaling on, and minAvailable over a single pod blocks every node drain.
+  maxUnavailable: {{ required "podDisruptionBudget.maxUnavailable must be set, an empty one blocks every eviction" .Values.podDisruptionBudget.maxUnavailable }}
+  # A pod that is not Ready serves nothing, so evicting it may not block a drain.
+  unhealthyPodEvictionPolicy: AlwaysAllow
+  selector:
+    matchLabels:
+      {{- include "pagerduty-mcp-server.selectorLabels" . | nindent 6 }}
+{{- end }}

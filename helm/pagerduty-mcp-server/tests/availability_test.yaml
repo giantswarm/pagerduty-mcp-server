@@ -1,0 +1,118 @@
+suite: availability
+templates:
+  - deployment.yaml
+  - poddisruptionbudget.yaml
+tests:
+  - it: runs two spread pods under a budget by default
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.replicas
+          value: 2
+      - template: deployment.yaml
+        equal:
+          path: spec.template.spec.topologySpreadConstraints
+          value:
+            - maxSkew: 1
+              topologyKey: kubernetes.io/hostname
+              whenUnsatisfiable: ScheduleAnyway
+              labelSelector:
+                matchLabels: &selector
+                  app.kubernetes.io/name: mcp-pagerduty
+                  app.kubernetes.io/instance: RELEASE-NAME
+              matchLabelKeys:
+                - pod-template-hash
+      - template: deployment.yaml
+        equal:
+          path: spec.selector.matchLabels
+          value: *selector
+      - template: poddisruptionbudget.yaml
+        equal:
+          path: spec
+          value:
+            maxUnavailable: 1
+            unhealthyPodEvictionPolicy: AlwaysAllow
+            selector:
+              matchLabels: *selector
+
+  - it: takes the budget and the spread from the values
+    set:
+      podDisruptionBudget.maxUnavailable: 50%
+      topologySpreadConstraints:
+        - maxSkew: 2
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: DoNotSchedule
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.template.spec.topologySpreadConstraints
+          value:
+            - maxSkew: 2
+              topologyKey: topology.kubernetes.io/zone
+              whenUnsatisfiable: DoNotSchedule
+      - template: poddisruptionbudget.yaml
+        equal:
+          path: spec.maxUnavailable
+          value: 50%
+
+  - it: refuses an empty budget, which would block every eviction
+    set:
+      podDisruptionBudget.maxUnavailable: ""
+    asserts:
+      - template: poddisruptionbudget.yaml
+        failedTemplate:
+          errorMessage: podDisruptionBudget.maxUnavailable must be set, an empty one blocks every eviction
+
+  - it: never blocks a drain with a single pod
+    set:
+      replicaCount: 1
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.replicas
+          value: 1
+      - template: poddisruptionbudget.yaml
+        equal:
+          path: spec.maxUnavailable
+          value: 1
+      - template: poddisruptionbudget.yaml
+        notExists:
+          path: spec.minAvailable
+
+  - it: runs one pod for sse, which keeps sessions in memory
+    set:
+      mcp.transport: sse
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.replicas
+          value: 1
+
+  - it: can be scaled to zero with sse
+    set:
+      mcp.transport: sse
+      replicaCount: 0
+    asserts:
+      - template: deployment.yaml
+        equal:
+          path: spec.replicas
+          value: 0
+
+  - it: leaves the replicas to an autoscaler the user brings
+    set:
+      autoscaling.enabled: true
+    asserts:
+      - template: deployment.yaml
+        notExists:
+          path: spec.replicas
+      - template: poddisruptionbudget.yaml
+        hasDocuments:
+          count: 1
+
+  - it: can switch the budget off
+    set:
+      podDisruptionBudget.enabled: false
+    asserts:
+      - template: poddisruptionbudget.yaml
+        hasDocuments:
+          count: 0

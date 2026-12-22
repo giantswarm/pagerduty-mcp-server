@@ -181,6 +181,24 @@
             "type": "object",
             "additionalProperties": false
         },
+        "podDisruptionBudget": {
+            "type": "object",
+            "description": "PodDisruptionBudget, so that a node drain does not evict all pods at once.",
+            "additionalProperties": false,
+            "properties": {
+                "enabled": {
+                    "type": "boolean",
+                    "description": "Renders the PodDisruptionBudget."
+                },
+                "maxUnavailable": {
+                    "type": [
+                        "integer",
+                        "string"
+                    ],
+                    "description": "(int or string) Pods a voluntary disruption may take down at a time. At 1 or more, a single pod never blocks a node drain."
+                }
+            }
+        },
         "podLabels": {
             "type": "object",
             "additionalProperties": false
@@ -237,7 +255,8 @@
             }
         },
         "replicaCount": {
-            "type": "integer"
+            "type": "integer",
+            "description": "Pods of the server. With `mcp.transport: sse`, which keeps sessions in memory, at most one runs. Ignored with `autoscaling.enabled`: the chart ships no HorizontalPodAutoscaler, so bring one with at least two replicas."
         },
         "resources": {
             "type": "object",
@@ -348,6 +367,10 @@
         },
         "tolerations": {
             "type": "array"
+        },
+        "topologySpreadConstraints": {
+            "type": "array",
+            "description": "Spread of the pods. Empty: a soft constraint over `kubernetes.io/hostname`. A list replaces it."
         }
     }
 }

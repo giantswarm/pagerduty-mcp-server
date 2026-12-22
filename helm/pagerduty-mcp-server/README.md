@@ -19,7 +19,11 @@ PagerDuty MCP Server (Giant Swarm packaging) — exposes the upstream MCP server
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| replicaCount | int | `1` |  |
+| replicaCount | int | `2` | Pods of the server. With `mcp.transport: sse`, which keeps sessions in memory, at most one runs. Ignored with `autoscaling.enabled`: the chart ships no HorizontalPodAutoscaler, so bring one with at least two replicas. |
+| podDisruptionBudget | object | `{"enabled":true,"maxUnavailable":1}` | PodDisruptionBudget, so that a node drain does not evict all pods at once. |
+| podDisruptionBudget.enabled | bool | `true` | Renders the PodDisruptionBudget. |
+| podDisruptionBudget.maxUnavailable | int or string | `1` | Pods a voluntary disruption may take down at a time. At 1 or more, a single pod never blocks a node drain. |
+| topologySpreadConstraints | list | `[]` | Spread of the pods. Empty: a soft constraint over `kubernetes.io/hostname`. A list replaces it. |
 | image.repository | string | `"gsoci.azurecr.io/giantswarm/pagerduty-mcp-server"` |  |
 | image.pullPolicy | string | `"IfNotPresent"` |  |
 | image.tag | string | `""` |  |
