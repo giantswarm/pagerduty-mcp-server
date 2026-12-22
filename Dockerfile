@@ -10,16 +10,17 @@ WORKDIR /app
 RUN pip install --no-cache-dir uv
 
 # Copy dependency files and source code
-COPY pyproject.toml README.md ./
+COPY pyproject.toml uv.lock README.md ./
 COPY pagerduty_mcp/ ./pagerduty_mcp/
 
 # Set environment variables for uv optimization
 ENV UV_LINK_MODE=copy
 
-# Install project with dependencies
+# Install project with the versions in uv.lock, which are the ones the tests run on.
+# --locked fails the build if uv.lock no longer matches pyproject.toml.
 # Using cache mount for faster rebuilds
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --compile-bytecode
+    uv sync --locked --no-dev --compile-bytecode
 
 # Stage 2: Runtime - Minimal production image
 FROM python:3.14-slim

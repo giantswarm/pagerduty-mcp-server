@@ -1,2 +1,12 @@
 // Repo-owned Renovate overrides. Edit this file; devctl preserves it.
-{}
+{
+  // The image installs exactly what uv.lock says, and Renovate otherwise only
+  // moves the lock when it changes a range in pyproject.toml.
+  pep621: {
+    lockFileMaintenance: {
+      enabled: true,
+      // The preset's `chore` would not cut a release, so no new image.
+      semanticCommitType: 'fix',
+    },
+  },
+}

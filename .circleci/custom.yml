@@ -14,10 +14,10 @@ jobs:
         command: pip install --no-cache-dir "uv==0.12.5"
     - run:
         name: Sync locked dependencies
-        command: uv sync --frozen --all-groups
+        command: uv sync --locked --all-groups
     - run:
         name: Run tests
-        command: uv run pytest tests/ --junitxml=test-results/pytest/results.xml
+        command: uv run --locked pytest tests/ --junitxml=test-results/pytest/results.xml
     - store_test_results:
         path: test-results
 
