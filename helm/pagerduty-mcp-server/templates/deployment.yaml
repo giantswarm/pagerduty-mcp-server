@@ -4,6 +4,8 @@ metadata:
   name: {{ include "pagerduty-mcp-server.fullname" . }}
   labels:
     {{- include "pagerduty-mcp-server.labels" . | nindent 4 }}
+  annotations:
+    ignore-check.kube-linter.io/no-anti-affinity: "topologySpreadConstraints spread the replicas across nodes"
 spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ ternary (min 1 (int .Values.replicaCount)) .Values.replicaCount (eq .Values.mcp.transport "sse") }}
