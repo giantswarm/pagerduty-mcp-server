@@ -9,4 +9,12 @@
       semanticCommitType: 'fix',
     },
   },
+  packageRules: [
+    {
+      // pyproject.toml only allows Python 3.14. Raise this together with
+      // requires-python there.
+      matchDepNames: ['python', 'cimg/python'],
+      allowedVersions: '<3.15',
+    },
+  ],
 }
