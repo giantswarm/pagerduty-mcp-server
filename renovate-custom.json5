@@ -1,2 +1,11 @@
 // Repo-owned Renovate overrides. Edit this file; devctl preserves it.
-{}
+{
+  packageRules: [
+    {
+      // pyproject.toml only allows Python 3.14. Raise this together with
+      // requires-python there.
+      matchDepNames: ['python', 'cimg/python'],
+      allowedVersions: '<3.15',
+    },
+  ],
+}
