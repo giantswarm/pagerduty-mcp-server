@@ -52,7 +52,7 @@ def get_user_data() -> User:
     try:
         response = get_client().rget("/users/me")
     except PagerDutyError as error:
-        # mcp 2.1 and later pass only a ToolError's text on to the client.
+        # mcp 2.0 passes the text of any exception on to the client, 2.1 and later only a ToolError's.
         raise ToolError(_users_me_error(error)) from error
     try:
         return User.model_validate(response)
