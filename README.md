@@ -279,6 +279,8 @@ pagerduty-mcp --transport streamable-http --host 0.0.0.0 --port 8000
 # MCP endpoint: http://localhost:8000/mcp
 ```
 
+`streamable-http` runs stateless (no `Mcp-Session-Id`), so several instances can sit behind one address.
+
 **Docker:**
 
 ```bash

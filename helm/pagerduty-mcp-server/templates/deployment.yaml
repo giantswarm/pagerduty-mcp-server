@@ -4,9 +4,11 @@ metadata:
   name: {{ include "pagerduty-mcp-server.fullname" . }}
   labels:
     {{- include "pagerduty-mcp-server.labels" . | nindent 4 }}
+  annotations:
+    ignore-check.kube-linter.io/no-anti-affinity: "topologySpreadConstraints spread the replicas across nodes"
 spec:
   {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ ternary (min 1 (int .Values.replicaCount)) .Values.replicaCount (eq .Values.mcp.transport "sse") }}
   {{- end }}
   selector:
     matchLabels:
@@ -75,6 +77,19 @@ spec:
       affinity:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      topologySpreadConstraints:
+        {{- with .Values.topologySpreadConstraints }}
+        {{- toYaml . | nindent 8 }}
+        {{- else }}
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "pagerduty-mcp-server.selectorLabels" . | nindent 14 }}
+          matchLabelKeys:
+            - pod-template-hash
+        {{- end }}
       {{- with .Values.tolerations }}
       tolerations:
         {{- toYaml . | nindent 8 }}

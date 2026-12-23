@@ -92,5 +92,9 @@ def run(
 
     if transport is Transport.stdio:
         mcp.run(transport=transport.value)
+    elif transport is Transport.streamable_http:
+        # Clients on protocol 2025-11-25 and older would get a session in this
+        # process's memory, which another replica does not know.
+        mcp.run(transport=transport.value, host=host, port=port, stateless_http=True)
     else:
         mcp.run(transport=transport.value, host=host, port=port)
